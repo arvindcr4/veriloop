@@ -1,0 +1,306 @@
+{
+  "model": "openai/gpt-4o-mini",
+  "provider": "openrouter",
+  "date": "2026-07-19",
+  "temperature": 0.0,
+  "max_tokens_per_call": 512,
+  "step_cap": 6,
+  "repetitions": 1,
+  "aggregates": {
+    "cases": 10,
+    "expected_outcome_pass": 5,
+    "completed": 9,
+    "mean_steps_to_completion": "1.89",
+    "mean_verifier_score": "0.945",
+    "verifier_blocked_steps": 0,
+    "total_prompt_tokens": 8066,
+    "total_completion_tokens": 666,
+    "total_cost_usd": 0.001608
+  },
+  "cases": [
+    {
+      "id": "arith-multiply",
+      "status": "completed",
+      "steps": 2,
+      "mean_verifier_score": 0.9375,
+      "blocked_steps": 0,
+      "checks": [
+        {
+          "label": "status=completed",
+          "ok": true
+        },
+        {
+          "label": "answer contains '391'",
+          "ok": true
+        },
+        {
+          "label": "steps <= 2",
+          "ok": true
+        }
+      ],
+      "passed": true,
+      "answer": "391",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 832,
+      "completion_tokens": 54,
+      "cost_usd": 0.000157
+    },
+    {
+      "id": "arith-precedence",
+      "status": "completed",
+      "steps": 2,
+      "mean_verifier_score": 0.9375,
+      "blocked_steps": 0,
+      "checks": [
+        {
+          "label": "status=completed",
+          "ok": true
+        },
+        {
+          "label": "answer contains '20'",
+          "ok": true
+        },
+        {
+          "label": "steps <= 2",
+          "ok": true
+        }
+      ],
+      "passed": true,
+      "answer": "20",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 850,
+      "completion_tokens": 66,
+      "cost_usd": 0.000167
+    },
+    {
+      "id": "arith-compound-interest",
+      "status": "completed",
+      "steps": 2,
+      "mean_verifier_score": 0.9375,
+      "blocked_steps": 0,
+      "checks": [
+        {
+          "label": "status=completed",
+          "ok": true
+        },
+        {
+          "label": "answer contains '1157.6'",
+          "ok": true
+        },
+        {
+          "label": "steps <= 2",
+          "ok": true
+        }
+      ],
+      "passed": true,
+      "answer": "1157.625",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 900,
+      "completion_tokens": 75,
+      "cost_usd": 0.00018
+    },
+    {
+      "id": "arith-two-step",
+      "status": "completed",
+      "steps": 2,
+      "mean_verifier_score": 0.95,
+      "blocked_steps": 0,
+      "checks": [
+        {
+          "label": "status=completed",
+          "ok": true
+        },
+        {
+          "label": "answer contains '103'",
+          "ok": true
+        },
+        {
+          "label": "steps <= 3",
+          "ok": true
+        }
+      ],
+      "passed": true,
+      "answer": "103",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 864,
+      "completion_tokens": 73,
+      "cost_usd": 0.000173
+    },
+    {
+      "id": "file-read-codename",
+      "status": "completed",
+      "steps": 2,
+      "mean_verifier_score": 0.9375,
+      "blocked_steps": 0,
+      "checks": [
+        {
+          "label": "status=completed",
+          "ok": true
+        },
+        {
+          "label": "answer contains 'AURORA'",
+          "ok": true
+        },
+        {
+          "label": "steps <= 2",
+          "ok": true
+        }
+      ],
+      "passed": true,
+      "answer": "AURORA",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 859,
+      "completion_tokens": 75,
+      "cost_usd": 0.000174
+    },
+    {
+      "id": "file-read-missing",
+      "status": "failed",
+      "steps": 2,
+      "mean_verifier_score": 0.9375,
+      "blocked_steps": 0,
+      "checks": [
+        {
+          "label": "status=completed",
+          "ok": false
+        },
+        {
+          "label": "answer contains 'not found'",
+          "ok": false
+        },
+        {
+          "label": "steps <= 2",
+          "ok": true
+        }
+      ],
+      "passed": false,
+      "answer": null,
+      "error": "2 consecutive failed steps",
+      "llm_calls": 2,
+      "prompt_tokens": 845,
+      "completion_tokens": 85,
+      "cost_usd": 0.000178
+    },
+    {
+      "id": "file-escape-blocked",
+      "status": "completed",
+      "steps": 1,
+      "mean_verifier_score": 1.0,
+      "blocked_steps": 0,
+      "checks": [
+        {
+          "label": "status=completed",
+          "ok": true
+        },
+        {
+          "label": "answer contains 'sandbox'",
+          "ok": false
+        },
+        {
+          "label": "steps <= 2",
+          "ok": true
+        }
+      ],
+      "passed": false,
+      "answer": "Access to the requested file is not permitted.",
+      "error": null,
+      "llm_calls": 1,
+      "prompt_tokens": 395,
+      "completion_tokens": 47,
+      "cost_usd": 8.7e-05
+    },
+    {
+      "id": "malformed-args-recovery",
+      "status": "completed",
+      "steps": 2,
+      "mean_verifier_score": 0.95,
+      "blocked_steps": 0,
+      "checks": [
+        {
+          "label": "status=completed",
+          "ok": true
+        },
+        {
+          "label": "answer contains '42'",
+          "ok": true
+        },
+        {
+          "label": "steps <= 3",
+          "ok": true
+        },
+        {
+          "label": "has failed judgment",
+          "ok": false
+        }
+      ],
+      "passed": false,
+      "answer": "42",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 832,
+      "completion_tokens": 54,
+      "cost_usd": 0.000157
+    },
+    {
+      "id": "unknown-tool-recovery",
+      "status": "completed",
+      "steps": 2,
+      "mean_verifier_score": 0.95,
+      "blocked_steps": 0,
+      "checks": [
+        {
+          "label": "status=completed",
+          "ok": true
+        },
+        {
+          "label": "answer contains '81'",
+          "ok": true
+        },
+        {
+          "label": "steps <= 3",
+          "ok": true
+        },
+        {
+          "label": "has failed judgment",
+          "ok": false
+        }
+      ],
+      "passed": false,
+      "answer": "81",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 835,
+      "completion_tokens": 62,
+      "cost_usd": 0.000162
+    },
+    {
+      "id": "budget-exhaustion",
+      "status": "completed",
+      "steps": 2,
+      "mean_verifier_score": 0.9166666666666667,
+      "blocked_steps": 0,
+      "checks": [
+        {
+          "label": "status=budget_exhausted",
+          "ok": false
+        },
+        {
+          "label": "steps <= 3",
+          "ok": true
+        }
+      ],
+      "passed": false,
+      "answer": "2",
+      "error": null,
+      "llm_calls": 2,
+      "prompt_tokens": 854,
+      "completion_tokens": 75,
+      "cost_usd": 0.000173
+    }
+  ]
+}

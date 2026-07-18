@@ -8,4 +8,6 @@ build/
 *.egg-info/
 traces/
 eval/results.md
+.env
+.env.*
 .DS_Store

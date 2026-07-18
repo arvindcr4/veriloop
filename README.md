@@ -23,7 +23,7 @@ veriloop makes every decision inspectable and scoreable:
 
 The loop is the classic ReAct cycle — think → act → observe — kept deliberately small (a few hundred lines of typed Python across `loop.py`, `verifiers.py`, `trace.py`, `tools.py`, `llm.py`):
 
-1. **Think** — an `LLMClient` (protocol; any model plugs in, a deterministic `FakeLLM` ships for tests/CI) looks at the task and the step history and emits a `Decision`: a thought plus exactly one of `tool_call` / `answer`.
+1. **Think** — an `LLMClient` (protocol; any model plugs in — a deterministic `FakeLLM` ships for tests/CI, an `OpenRouterClient` with per-call token/cost accounting and a hard cost cap ships for live runs) looks at the task and the step history and emits a `Decision`: a thought plus exactly one of `tool_call` / `answer`.
 2. **Verify** — pre-act verifiers judge the decision. The built-in `SchemaVerifier` validates tool args against the tool's pydantic schema; a failing judgment blocks execution.
 3. **Act** — the tool runs (calculator, sandboxed `file_read`, offline `web_fetch` stub), or the blocked call becomes an error observation.
 4. **Observe & score** — post-act verifiers score the step (the built-in `BudgetVerifier` scores remaining headroom). Decision + judgments + observation are appended to the JSONL trace as one step record.
@@ -37,17 +37,21 @@ Verifiers are the extension point: implement the `Verifier` protocol (a `name`, 
 
 The eval plan is 30 cases; **10 seed cases are committed** in [`eval/cases.seed.jsonl`](eval/cases.seed.jsonl) (arithmetic, sandboxed file tasks, and recovery/adversarial cases: malformed args, unknown tools, sandbox escapes, budget traps). The remaining 20 follow the same schema: 10 more multi-step arithmetic/file compositions and 10 more adversarial cases.
 
-Metrics, measured by [`eval/harness.py`](eval/harness.py):
+Metrics, measured by [`eval/harness.py`](eval/harness.py) (scripted) and [`eval/run_live.py`](eval/run_live.py) (live):
 
-| Metric | Definition | Scripted (CI) | Live LLM |
+| Metric | Definition | Scripted (CI) | Live: `openai/gpt-4o-mini` (2026-07-19) |
 |---|---|---|---|
-| Task completion rate | runs ending `completed` with expected properties | — (to be measured) | — (to be measured) |
-| Mean steps-to-completion | steps used, completed runs only | — (to be measured) | — (to be measured) |
-| Mean verifier score | all judgments, all steps | — (to be measured) | — (to be measured) |
-| Schema-block rate | steps blocked pre-execution | — (to be measured) | — (to be measured) |
-| Budget-exhaustion rate | runs ending `budget_exhausted` | — (to be measured) | — (to be measured) |
+| Task completion rate | runs ending `completed` | 9/10 | 9/10 |
+| Expected-outcome pass rate | all of a case's checks pass | 10/10 | 5/10 |
+| Mean steps-to-completion | steps used, completed runs only | 2.33 | 1.89 |
+| Mean verifier score | all judgments, all steps | 0.883 | 0.945 |
+| Verifier-blocked steps | tool calls blocked pre-execution | 2 (scripted by design) | 0 |
+| Budget-exhaustion rate | runs ending `budget_exhausted` | 1/10 (by design) | 0/10 |
+| Total cost | from OpenRouter usage accounting | $0 | $0.0016 (8,066 in / 666 out tokens) |
 
-No numbers are printed here that a script didn't produce: run `uv run python eval/harness.py` and the harness writes the measured table to `eval/results.md` (gitignored — results belong to runs, not to the repo). Scripted mode exercises the runtime's plumbing deterministically; only live mode (`--mode live --llm module:factory`) measures model capability.
+**Honesty note:** the live column is one run of the 10-case seed set — single repetition, temperature 0, max 512 tokens/call, ≤6 steps/case, via OpenRouter. The raw artifacts for that exact run — per-case JSONL traces, `summary.json` with per-case token/cost accounting, and a failure analysis — are committed at [`eval/results/live-gpt4omini-2026-07-19/`](eval/results/live-gpt4omini-2026-07-19/). The 5/10 live pass rate is signal, not embarrassment: the misses are adversarial cases where the model behaved *reasonably* (refused a sandbox-escape without calling the tool, declined an infinite-loop task, never produced the malformed calls the recovery cases script for) — dissected case-by-case in [`results.md`](eval/results/live-gpt4omini-2026-07-19/results.md). Cases were not tuned to make the model pass.
+
+Scripted mode exercises the runtime's plumbing deterministically (CI reruns it; output goes to the gitignored `eval/results.md`); live mode measures model capability, and its numbers come only from committed run artifacts.
 
 ## Sample trace
 
@@ -67,6 +71,7 @@ uv run python -m veriloop              # scripted demo; prints the trace it wrot
 uv run pytest                          # real tests: budget, verifiers, trace round-trip, tools
 uv run ruff check .                    # lint
 uv run python eval/harness.py          # scripted eval; writes eval/results.md
+OPENROUTER_API_KEY=... uv run python eval/run_live.py   # live eval (gpt-4o-mini); writes eval/results/live-*/
 ```
 
 Docker one-liner:
@@ -100,7 +105,7 @@ Same tools, same schemas, zero duplication: the loop and the MCP server share on
 
 ## Limitations
 
-- **Scripted CI numbers measure plumbing, not intelligence.** `FakeLLM` replays fixed decision paths; live-model evaluation is the unmeasured column above.
+- **Scripted CI numbers measure plumbing, not intelligence.** `FakeLLM` replays fixed decision paths. The live column is measured but thin: one model, one run, 10 cases — not a benchmark.
 - **Verifiers are heuristic functions**, not learned reward models — dense signal, but only as good as the checks you write.
 - **`web_fetch` is an offline stub by default**; enabling live fetches without an allowlist is an SSRF risk (flagged in `tools.py`).
 - **Single-threaded, one tool call per step** — no parallel tool fan-out, no streaming.
